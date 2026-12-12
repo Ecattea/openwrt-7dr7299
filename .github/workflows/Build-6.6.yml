@@ -8,6 +8,11 @@ on:
         required: false
         default: false
         type: boolean
+      artifact_only:
+        description: Upload Actions artifact only (skip publishing GitHub release)
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: write
@@ -122,8 +127,28 @@ jobs:
           test -f "$output_dir/mt_wifi.ko"
           test -f "$output_dir/mtkhnat.ko"
           test -f "$output_dir/dummy.ko"
-          ! strings "$output_dir/mtkhnat.ko" | grep -q 'do_hnat_cpu_to_ge'
+          ksrc="$(find build_dir/target-*/linux-mediatek_filogic_a73 -maxdepth 1 -type d -name 'linux-6.6*' | head -n1)"
+          test -n "$ksrc"
+          grep -Eq '^[[:space:]]+sent_ppd = 0;$' "$ksrc/drivers/net/ethernet/mediatek/mtk_eth_soc.c"
+          grep -q 'mtk_hnat_alloc_common_tables' "$ksrc/drivers/net/ethernet/mediatek/mtk_hnat/hnat.c"
+          grep -q 'hnat_flow_entry_match' "$ksrc/drivers/net/ethernet/mediatek/mtk_hnat/hnat_nf_hook.c"
+          grep -q 'del_timer_sync(&hnat_priv->hnat_sma_build_entry_timer);' "$ksrc/drivers/net/ethernet/mediatek/mtk_hnat/hnat.c"
+          if grep -q 'mod_timer(&hnat_priv->hnat_sma_build_entry_timer' "$ksrc/drivers/net/ethernet/mediatek/mtk_hnat/hnat.c"; then
+            echo "ERROR: hnat.c still re-arms hnat_sma_build_entry_timer on disable" >&2
+            exit 1
+          fi
+          if grep -rnE 'UDF_HNAT_PRE_FILLED|is_hnat_pre_filled' "$ksrc/drivers/net/ethernet/mediatek/mtk_hnat/"; then
+            echo "ERROR: legacy UDF_HNAT_PRE_FILLED still present in mtk_hnat source" >&2
+            exit 1
+          fi
+          if strings "$output_dir/mtkhnat.ko" | grep -q 'do_hnat_cpu_to_ge'; then
+            echo "ERROR: do_hnat_cpu_to_ge still present in mtkhnat.ko" >&2
+            exit 1
+          fi
+          nm "$output_dir/mtkhnat.ko" | grep -q 'hnat_flow_entry_delete'
+          nm -u "$output_dir/mtkhnat.ko" | grep -q 'synchronize_net'
           strings "$output_dir/mt_wifi.ko" | grep '^vermagic=' | head -n 1 || true
+          strings "$output_dir/mtkhnat.ko" | grep '^vermagic=' | head -n 1 || true
           find "$output_dir" -maxdepth 1 -type f ! -name 'sha256sums-custom' -print0 \
             | sort -z \
             | xargs -0 sha256sum > "$output_dir/sha256sums-custom"
@@ -138,6 +163,7 @@ jobs:
           retention-days: 30
 
       - name: Publish GitHub release
+        if: ${{ !inputs.artifact_only }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: tl-7dr7299-${{ env.BUILD_DATE }}
@@ -152,7 +178,7 @@ jobs:
             - RF front end: first radio iPA/iLNA, second radio ePA/eLNA (stock 20240805 MT7992 firmware)
             - Baked-in driver patches:
               - MT7992 WPA3/PMF WTBL GTK group-key install + dual-band teardown + BMC WED bypass
-              - MediaTek HNAT: disable non-stock `do_hnat_cpu_to_ge()` to prevent `sent_ppd` WAN black-hole stalls
+              - MediaTek HNAT: disable non-stock `do_hnat_cpu_to_ge()`, reset `sent_ppd` per RX descriptor (`60d2c1ed`), unify multi-PPE table allocation, and backport MediaTek `foe_flow` (Route A+ commit key re-check) for WHNAT TX binding
             - LAN address: 192.168.6.1
             - Initial root password: empty; set it immediately after first login
             - Included: Nikki v1.26.2 + Mihomo Meta v1.19.32 (`kmod-dummy` baked in), Vantage v1.2.1 theme & dashboard,
