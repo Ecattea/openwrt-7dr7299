@@ -1,19 +1,3 @@
-From: sKyissKy <29267720+sKyissKy@users.noreply.github.com>
-Subject: [PATCH] mt_wifi7: fix multi_inf_active_cnt tracking and teardown log guards
-
-Count active MAC adapters from physical_device_list so closing one band
-does not prematurely free shared WPA3/OWE global EC tables, and guard
-transient QBSS_LoadUpdate / wdev_search_by_band_omac_idx teardown windows.
-
-Signed-off-by: sKyissKy <29267720+sKyissKy@users.noreply.github.com>
----
- mt_wifi/ap/ap_qload.c                     | 22 +++++++++++++---------
- mt_wifi/common/wdev.c                     |  6 +++++-
- mt_wifi/hw_ctrl/physical_device.c         | 25 +++++++++++++++++++++++++
- mt_wifi/include/hw_ctrl/physical_device.h |  3 +++
- mt_wifi/os/linux/multi_main_dev.c         | 17 ++++++++++-------
- 5 files changed, 56 insertions(+), 17 deletions(-)
-
 diff --git a/mt_wifi/ap/ap_qload.c b/mt_wifi/ap/ap_qload.c
 index 2e6a7af..baf50b4 100644
 --- a/mt_wifi/ap/ap_qload.c

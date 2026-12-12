@@ -1,13 +1,3 @@
-From: Ecattea <ecattea@users.noreply.github.com>
-Subject: [PATCH] net: ethernet: mtk_hnat: disable non-stock cpu->wifi PPE pingpong
-
-Revert the custom do_hnat_cpu_to_ge() hook in mtk_hnat_br_nf_local_out() back
-to stock MediaTek SDK HNAT behavior. On kernel 6.6.94 (6b7374feb), cpu->ra*
-PPE pingpong triggers mac==4 in mtk_poll_rx(), where sent_ppd is not reset
-per packet (PR #440), hijacking concurrent WAN eth1 local-in packets into
-eth2/br-lan -> rai0 and permanently binding WAN proxy flows to WDMA0.
-LAN/Wi-Fi <-> WAN forwarded HNAT/WED offload remains fully intact.
----
 --- a/drivers/net/ethernet/mediatek/mtk_hnat/hnat_nf_hook.c
 +++ b/drivers/net/ethernet/mediatek/mtk_hnat/hnat_nf_hook.c
 @@ -950,44 +950,6 @@

@@ -1,11 +1,3 @@
-From: sKyissKy <29267720+sKyissKy@users.noreply.github.com>
-Subject: [PATCH] mt_wifi7: fix WTBL group key install for WPA3/PMF
-
-Extracted minimal fix from padavanonly/immortalwrt-mt798x-6.6 PR #446.
-Convert fill_uni_cmd_wtbl_key_info_struc_v2() from mutually exclusive
-if/else-if branches into independent PTK/GTK, IGTK, and BIGTK blocks
-matching fill_key_install_uni_cmd_dynsize_check_v2() buffer allocation.
----
 --- a/mt_wifi/common/security/cmm_sec.c
 +++ b/mt_wifi/common/security/cmm_sec.c
 @@ -1591,140 +1591,172 @@

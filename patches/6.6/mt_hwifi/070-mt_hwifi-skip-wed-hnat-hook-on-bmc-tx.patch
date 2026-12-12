@@ -1,12 +1,3 @@
-From: sKyissKy <29267720+sKyissKy@users.noreply.github.com>
-Subject: [PATCH] mt_hwifi: skip WED/HNAT hook on BMC TX
-
-Exclude broadcast/multicast (TK_MGMT_BMC) token management entries from
-WED hardware TX path in wed_hw_tx_allow() so BMC traffic avoids WED/HNAT
-acceleration hooks.
-
-Signed-off-by: sKyissKy <29267720+sKyissKy@users.noreply.github.com>
----
 --- a/wlan_hwifi/bus/mtk_wed.c
 +++ b/wlan_hwifi/bus/mtk_wed.c
 @@ -190,7 +190,9 @@ wed_hw_tx_allow(u8 *tx_info)
