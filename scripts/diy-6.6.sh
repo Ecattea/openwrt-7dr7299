@@ -34,3 +34,9 @@ for p in "$GITHUB_WORKSPACE/patches/6.6/mtk_hnat/"*.patch; do
   [ -f "$p" ] || continue
   patch -p1 -d target/linux/mediatek/files-6.6 < "$p"
 done
+
+# Apply post-series kernel patches (after 999-3067, 9996, 9998, 99999) for sent_ppd,
+# unified multi-PPE table allocation, and MediaTek foe_flow (Route A+) WHNAT TX binding.
+mkdir -p target/linux/mediatek/patches-6.6
+cp -f "$GITHUB_WORKSPACE/patches/6.6/kernel/"*.patch target/linux/mediatek/patches-6.6/
+ls -la target/linux/mediatek/patches-6.6/99999*.patch
