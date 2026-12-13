@@ -8,10 +8,9 @@
 **简体中文** · [English](./README_EN.md)
 
 [![Latest Release](https://img.shields.io/github/v/release/Ecattea/openwrt-7dr7299?style=flat-square&label=Release&color=2563eb)](https://github.com/Ecattea/openwrt-7dr7299/releases/latest)
-![Kernel](https://img.shields.io/badge/Kernel-Linux%206.6.94%20Sealed-0f766e?style=flat-square)
+![Kernel](https://img.shields.io/badge/Kernel-Linux%206.6.94-0f766e?style=flat-square)
 ![Base](https://img.shields.io/badge/Base-padavanonly%406b7374feb-475569?style=flat-square)
 ![Patches](https://img.shields.io/badge/Driver%20Patches-11%20Baked--in-7c3aed?style=flat-square)
-![Verified](https://img.shields.io/badge/On--Device-0%20Misbinds%20(387%2F388%20CT)-16a34a?style=flat-square)
 
 <br />
 
@@ -32,7 +31,7 @@
 | **射频前端** | Radio 1：`iPA/iLNA` · Radio 2：`ePA/eLNA`（对齐已实测正常基线） |
 | **源码底座** | `padavanonly/immortalwrt-mt798x-6.6`（`mt798x-mt799x-6.6-mtwifi` @ `6b7374feb`），Fork 自 [huladabang/openwrt-7dr7299](https://github.com/huladabang/openwrt-7dr7299) |
 | **管理入口** | `http://192.168.6.1` · 用户 `root` · 初始密码为空（首登请立即修改） |
-| **最新封箱产物** | `sysupgrade.itb` SHA-256 `2c29c1c5...0fee01f22091e` · `mtkhnat.ko` SHA-256 `da814d26...773f3711` |
+| **产物下载** | 前往 [Releases](https://github.com/Ecattea/openwrt-7dr7299/releases/latest) 获取 `.itb` 镜像、独立 `.ko` 模块与 `SHA256SUMS` |
 
 ## 核心修复亮点（相对上游底座）
 
@@ -65,20 +64,6 @@
 
 </details>
 
-## 实机验收数据（2026-12-13）
-
-测试环境：TL-7DR7299 v1 保留配置升级至 `tl-7dr7299-2026.12.13-1254`，保持 `eth1` GRO 开、双频纯 WPA3 SAE、非对称上行 SQM（`0x99` 跳过 `PPE0`）与四核 RPS 均衡。
-
-| 验证维度 | 测试场景 | 实机结果 |
-| :--- | :--- | :--- |
-| **单端国内直连卸载** | `short`（512 KiB × 40）+ `paced`（2 MiB × 40）+ `long`（128 MiB 单流） | **全部满分通过**；128 MiB 单流 **222.4 Mbps**，`cpu0_soft=4.98%`，PPE1 释放干净 |
-| **同源双终端并发** | iPhone 与 PC 同时从同一镜像 IP（`:443`）高速下载 | iPhone PPE1 持续硬件卸载 **+760 MB**，同期 PC `paced` **40/40**，双方 MAC/改写 100% 独立 |
-| **真·被动错绑监控** | 轮询 `all_entry` + `nf_conntrack` 双向归属 + `arp` + 源端守恒 | 三轮累计 278 采样、388 BIND 行、**387 次 CT 双向核验，0 错绑、`max_bind_ppe0=0`** |
-| **`flow_stats` 机制实证** | 核对 `/sys/kernel/debug/hnat/flow_stats` 全程 13 项计数 | `stage_ok=904`、`tx_enter=249`、`tx_miss=42`、`bind_ok=207`（**0 误拒**）、**`tx_no_ct=0`** |
-| **活跃 BIND 断连重连** | PC 存在活跃 PPE1 BIND（7.2 MB）时断 Wi-Fi 10s 再重连 | **1.27s 恢复**（2402/2402 Mbps），`dmesg` 零 `cache idle check timeout`，重连后 `short` 40/40 |
-| **满载上行 SQM 与代理** | 40 MiB 直连满载上传 + 代理 10×50 MB（Fake-IP） | `BIND_PPE0=0`，满载 ping `223.5.5.5` **P50/P95 12/14 ms**；代理 **10/10**（145–195 Mbps） |
-| **无线 WPA3 & 内核健康** | 双频 WTBL 组密钥、BMC token、`dmesg`、`softnet_stat` | `wtbl 258/257` `Key Loc 2/3 & 0/1`，`bmc token` 0 错，`dmesg` 0 异常，`softnet` 4 核 0 丢包 |
-
 ## 预装与精简清单（共 373 包）
 
 | 类别 | 包含内容 |
@@ -106,9 +91,7 @@
 <summary><strong>刷机与保留配置核验清单</strong></summary>
 
 - **仅刷 sysupgrade 镜像**：日常升级只选择 `immortalwrt-mediatek-filogic_a73-tplink_tl-7dr7299-v1-squashfs-sysupgrade.itb`，切勿误刷 `preloader.bin`、`bl31-uboot.fip` 或其他机型固件。
-- **校验最新 12:54 封箱终版 SHA-256**：
-  - `immortalwrt-mediatek-filogic_a73-tplink_tl-7dr7299-v1-squashfs-sysupgrade.itb`：`2c29c1c5b519bb05d59f2d4c81188aa143e7caeb1f66b70bb4f0fee01f22091e`
-  - `mtkhnat.ko`：`da814d269c7bf2772a86d1409e04eb759971997e44c0df030b88b629773f3711`
+- **刷前核验哈希**：下载后对照对应 Release 附带的 `SHA256SUMS` 校验镜像完整性。
 - **保留配置提示**：若自定义过 `/etc/nikki/ucode/hijack.ut`、`/etc/nikki/ucode/mixin.uc`、`/etc/opkg/distfeeds.conf` 或 `/etc/hotplug.d/iface/` 脚本，请提前登记至 `/etc/sysupgrade.conf` 并通过 `sysupgrade -l` 复核。
 
 </details>

@@ -22,7 +22,7 @@
 
   <!-- Header -->
   <text x="460" y="30" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">TL-7DR7299 v1 · Linux 6.6.94 Sealed Offload &amp; Patch Pipeline</text>
-  <text x="460" y="48" text-anchor="middle" font-size="10.5" class="mono" fill="#57606a">MT7988A + MT7992 · 11 Baked-in Patches (010 + 980/070 + 999991–999997) · 387/388 CT-Verified, 0 Misbinds</text>
+  <text x="460" y="48" text-anchor="middle" font-size="10.5" class="mono" fill="#57606a">MT7988A + MT7992 · 11 Baked-in Driver Patches (010 + 980/070 + 999991–999997) · HNAT/WED &amp; WPA3</text>
 
   <!-- Layer 1: Grouping zone -->
   <rect x="188" y="68" width="524" height="236" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 4" stroke-width="1.2" />
@@ -85,5 +85,5 @@
 
   <!-- Footer Verification Strip -->
   <rect x="24" y="316" width="872" height="28" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
-  <text x="460" y="334" text-anchor="middle" font-size="10.5" class="mono" fill="#57606a">Verified on TL-7DR7299 v1: 128 MiB 222 Mbps (CPU0 softirq 4.98%) · Dual-STA 0 misbinds · Wi-Fi reconnect 1.27s · bind_ok=207, tx_no_ct=0</text>
+  <text x="460" y="334" text-anchor="middle" font-size="10.5" class="mono" fill="#57606a">Data Plane: Direct WAN-&gt;LAN via PPE1+WED offload · Proxy via Nikki/Mihomo TProxy · Uplink SQM mark 0x99 skips PPE0</text>
 </svg>

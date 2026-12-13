@@ -8,10 +8,9 @@ Full proprietary MT7992 Wi-Fi 7 &amp; HNAT/WED offload · On-device verified fix
 [简体中文](./README.md) · **English**
 
 [![Latest Release](https://img.shields.io/github/v/release/Ecattea/openwrt-7dr7299?style=flat-square&label=Release&color=2563eb)](https://github.com/Ecattea/openwrt-7dr7299/releases/latest)
-![Kernel](https://img.shields.io/badge/Kernel-Linux%206.6.94%20Sealed-0f766e?style=flat-square)
+![Kernel](https://img.shields.io/badge/Kernel-Linux%206.6.94-0f766e?style=flat-square)
 ![Base](https://img.shields.io/badge/Base-padavanonly%406b7374feb-475569?style=flat-square)
 ![Patches](https://img.shields.io/badge/Driver%20Patches-11%20Baked--in-7c3aed?style=flat-square)
-![Verified](https://img.shields.io/badge/On--Device-0%20Misbinds%20(387%2F388%20CT)-16a34a?style=flat-square)
 
 <br />
 
@@ -32,7 +31,7 @@ Full proprietary MT7992 Wi-Fi 7 &amp; HNAT/WED offload · On-device verified fix
 | **RF Front End** | Radio 1: `iPA/iLNA` · Radio 2: `ePA/eLNA` (matching known-good baseline) |
 | **Source Base** | `padavanonly/immortalwrt-mt798x-6.6` (`mt798x-mt799x-6.6-mtwifi` @ `6b7374feb`), forked from [huladabang/openwrt-7dr7299](https://github.com/huladabang/openwrt-7dr7299) |
 | **Default Access** | `http://192.168.6.1` · User `root` · Empty initial password (set immediately on first login) |
-| **Latest Sealed Hashes** | `sysupgrade.itb` SHA-256 `2c29c1c5...0fee01f22091e` · `mtkhnat.ko` SHA-256 `da814d26...773f3711` |
+| **Downloads** | See [Releases](https://github.com/Ecattea/openwrt-7dr7299/releases/latest) for `.itb` images, stripped `.ko` modules, and `SHA256SUMS` |
 
 ## Key Fixes Over Upstream
 
@@ -65,20 +64,6 @@ All 11 driver and kernel patches are baked directly into `/rom` (no `/overlay` m
 
 </details>
 
-## On-Device Verification (2026-12-13)
-
-Verified on TL-7DR7299 v1 after keep-settings sysupgrade to `tl-7dr7299-2026.12.13-1254` with `eth1` GRO enabled, dual-band pure WPA3 SAE, asymmetric uplink SQM (`0x99` skipping `PPE0`), and 4-core RPS balancing:
-
-| Category | Test Workload | Result |
-| :--- | :--- | :--- |
-| **Single-STA Direct Offload** | `short` (512 KiB × 40) + `paced` (2 MiB × 40) + `long` (128 MiB single flow) | **100% pass**; 128 MiB flow at **222.4 Mbps**, `cpu0_soft=4.98%`, clean PPE1 release |
-| **Same-Origin Dual-STA Concurrency** | iPhone + PC downloading concurrently from the same mirror IP (`:443`) | iPhone PPE1 offloaded **+760 MB** continuously while PC ran `paced` **40/40** with zero cross-STA contamination |
-| **Passive Misbind Monitor** | Continuous polling of `all_entry` + `nf_conntrack` + `arp` + src conservation | 278 samples, 388 BIND rows, **387 CT bidirectional checks, 0 misbinds, `max_bind_ppe0=0`** |
-| **`flow_stats` Counters** | `/sys/kernel/debug/hnat/flow_stats` cumulative totals | `stage_ok=904`, `tx_enter=249`, `tx_miss=42`, `bind_ok=207` (**0 false rejects**), **`tx_no_ct=0`** |
-| **Active-BIND Wi-Fi Reconnect** | Disconnect Wi-Fi for 10s while PC holds an active PPE1 BIND (7.2 MB) | Reconnected in **1.27s** (2402/2402 Mbps), zero `cache idle check timeout` in `dmesg`, post-reconnect `short` 40/40 |
-| **Uplink SQM & Proxy Stress** | 40 MiB full-load direct POST + 10×50 MB proxy downloads (Fake-IP) | `BIND_PPE0=0`, loaded ping to `223.5.5.5` **P50/P95 12/14 ms**; proxy **10/10** (145–195 Mbps) |
-| **WPA3 & Kernel Health** | Dual-band WTBL GTK, BMC token counters, `dmesg`, `softnet_stat` | `wtbl 258/257` `Key Loc 2/3 & 0/1`, 0 BMC errors, 0 kernel warnings, 0 softnet drops across 4 cores |
-
 ## Package Selection (373 Packages Total)
 
 | Group | Packages |
@@ -106,9 +91,7 @@ Verified on TL-7DR7299 v1 after keep-settings sysupgrade to `tl-7dr7299-2026.12.
 <summary><strong>Flashing & Verification Checklist</strong></summary>
 
 - **Use sysupgrade image only**: Flash `immortalwrt-mediatek-filogic_a73-tplink_tl-7dr7299-v1-squashfs-sysupgrade.itb` for routine upgrades. Never flash `preloader.bin`, `bl31-uboot.fip`, or images for other devices as sysupgrade.
-- **Verify `tl-7dr7299-2026.12.13-1254` SHA-256**:
-  - `immortalwrt-mediatek-filogic_a73-tplink_tl-7dr7299-v1-squashfs-sysupgrade.itb`: `2c29c1c5b519bb05d59f2d4c81188aa143e7caeb1f66b70bb4f0fee01f22091e`
-  - `mtkhnat.ko`: `da814d269c7bf2772a86d1409e04eb759971997e44c0df030b88b629773f3711`
+- **Verify checksums**: Match the downloaded image against the `SHA256SUMS` file published with each Release before flashing.
 - **Keep-settings tip**: Register custom files (e.g., `/etc/nikki/ucode/hijack.ut`, `/etc/nikki/ucode/mixin.uc`, `/etc/opkg/distfeeds.conf`, `/etc/hotplug.d/iface/*`) in `/etc/sysupgrade.conf` and review `sysupgrade -l` before upgrading.
 
 </details>
