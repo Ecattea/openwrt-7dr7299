@@ -8,9 +8,9 @@ cp -a /tmp/OpenWrt-nikki/mihomo-meta package/mihomo-meta
 cp -a /tmp/OpenWrt-nikki/nikki package/nikki
 cp -a /tmp/OpenWrt-nikki/luci-app-nikki package/luci-app-nikki
 
-# Vantage v1.2.1 LuCI theme & live dashboard (24.10 compatible).
+# Vantage v1.3.3 LuCI theme & live dashboard (24.10 compatible).
 rm -rf package/luci-theme-vantage package/luci-app-vantage /tmp/luci-theme-vantage
-git clone --depth=1 --branch v1.2.1 https://github.com/anothaDev/luci-theme-vantage.git /tmp/luci-theme-vantage
+git clone --depth=1 --branch v1.3.3 https://github.com/anothaDev/luci-theme-vantage.git /tmp/luci-theme-vantage
 cp -a /tmp/luci-theme-vantage/luci-theme-vantage package/luci-theme-vantage
 cp -a /tmp/luci-theme-vantage/luci-app-vantage package/luci-app-vantage
 

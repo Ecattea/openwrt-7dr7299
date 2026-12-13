@@ -87,10 +87,9 @@ jobs:
           grep -qx 'CONFIG_PACKAGE_luci-theme-vantage=y' .config
           grep -qx 'CONFIG_PACKAGE_luci-app-vantage=y' .config
           grep -qx 'CONFIG_PACKAGE_luci-app-turboacc-mtk=y' .config
-          grep -qx 'CONFIG_PACKAGE_luci-app-store=y' .config
           grep -qx 'CONFIG_PACKAGE_luci-app-upnp=y' .config
-          ! grep -qxE 'CONFIG_PACKAGE_(luci-app-openclash|tailscale|luci-app-samba4|samba4-server|wsdd2|luci-app-eqos-mtk)=y' .config
-          grep -E 'CONFIG_TARGET_.*7dr7299|CONFIG_PACKAGE_(nikki|mihomo-meta|luci-app-nikki|luci-theme-vantage|luci-app-vantage|luci-app-store|luci-app-turboacc-mtk|luci-app-ttyd|luci-app-nlbwmon|luci-app-upnp|luci-app-filemanager|kmod-dummy|kmod-tun|avahi-dbus-daemon|tcpdump)=' .config
+          if grep -xE 'CONFIG_(FEED_istore|PACKAGE_(luci-app-store|luci-lib-taskd|luci-lib-xterm|taskd|luci-app-openclash|tailscale|luci-app-samba4|samba4-server|wsdd2|luci-app-eqos-mtk))=[ym]' .config; then exit 1; fi
+          grep -E 'CONFIG_TARGET_.*7dr7299|CONFIG_PACKAGE_(nikki|mihomo-meta|luci-app-nikki|luci-theme-vantage|luci-app-vantage|luci-app-turboacc-mtk|luci-app-ttyd|luci-app-nlbwmon|luci-app-upnp|luci-app-filemanager|kmod-dummy|kmod-tun|avahi-dbus-daemon|tcpdump)=' .config
 
       - name: Restore compiler cache
         if: ${{ !inputs.clean_cache }}
@@ -130,14 +129,30 @@ jobs:
           ksrc="$(find build_dir/target-*/linux-mediatek_filogic_a73 -maxdepth 1 -type d -name 'linux-6.6*' | head -n1)"
           test -n "$ksrc"
           grep -Eq '^[[:space:]]+sent_ppd = 0;$' "$ksrc/drivers/net/ethernet/mediatek/mtk_eth_soc.c"
+          grep -q 'j \* MTK_FQ_DMA_LENGTH + i < cnt - 1' "$ksrc/drivers/net/ethernet/mediatek/mtk_eth_soc.c"
+          grep -q 'WRITE_ONCE(desc->txd3, txd3);' "$ksrc/drivers/net/ethernet/mediatek/mtk_eth_soc.c"
           grep -q 'mtk_hnat_alloc_common_tables' "$ksrc/drivers/net/ethernet/mediatek/mtk_hnat/hnat.c"
           grep -q 'hnat_flow_entry_match' "$ksrc/drivers/net/ethernet/mediatek/mtk_hnat/hnat_nf_hook.c"
+          grep -q 'hnat_entry_dmac_equal' "$ksrc/drivers/net/ethernet/mediatek/mtk_hnat/hnat_nf_hook.c"
+          grep -q 'hnat_ipv4_hnapt_stage_ok' "$ksrc/drivers/net/ethernet/mediatek/mtk_hnat/hnat_nf_hook.c"
+          grep -q 'skb_cow_head(skb, 0)' "$ksrc/drivers/net/ethernet/mediatek/mtk_hnat/hnat_nf_hook.c"
+          grep -q 'hnat_flow_stats_fops' "$ksrc/drivers/net/ethernet/mediatek/mtk_hnat/hnat_debugfs.c"
+          grep -q '__hnat_cache_clr' "$ksrc/drivers/net/ethernet/mediatek/mtk_hnat/hnat.c"
+          grep -q '__entry_delete' "$ksrc/drivers/net/ethernet/mediatek/mtk_hnat/hnat.c"
           grep -q 'del_timer_sync(&hnat_priv->hnat_sma_build_entry_timer);' "$ksrc/drivers/net/ethernet/mediatek/mtk_hnat/hnat.c"
           if grep -q 'mod_timer(&hnat_priv->hnat_sma_build_entry_timer' "$ksrc/drivers/net/ethernet/mediatek/mtk_hnat/hnat.c"; then
             echo "ERROR: hnat.c still re-arms hnat_sma_build_entry_timer on disable" >&2
             exit 1
           fi
-          if grep -rnE 'UDF_HNAT_PRE_FILLED|is_hnat_pre_filled' "$ksrc/drivers/net/ethernet/mediatek/mtk_hnat/"; then
+          if grep -q 'hnat_get_wdma_tx_port = NULL' "$ksrc/drivers/net/ethernet/mediatek/mtk_hnat/hnat.c"; then
+            echo "ERROR: hnat_disable_hook still clears hnat_get_wdma callbacks" >&2
+            exit 1
+          fi
+          if grep -q 'strncmp(h_dest' "$ksrc/drivers/net/ethernet/mediatek/mtk_hnat/hnat_nf_hook.c"; then
+            echo "ERROR: foe_clear_entry still uses strncmp on binary MAC" >&2
+            exit 1
+          fi
+          if grep -rnE --include='*.c' --include='*.h' 'UDF_HNAT_PRE_FILLED|is_hnat_pre_filled' "$ksrc/drivers/net/ethernet/mediatek/mtk_hnat/"; then
             echo "ERROR: legacy UDF_HNAT_PRE_FILLED still present in mtk_hnat source" >&2
             exit 1
           fi
@@ -145,7 +160,11 @@ jobs:
             echo "ERROR: do_hnat_cpu_to_ge still present in mtkhnat.ko" >&2
             exit 1
           fi
+          strings "$output_dir/mtkhnat.ko" | grep -q 'flow_stats'
           nm "$output_dir/mtkhnat.ko" | grep -q 'hnat_flow_entry_delete'
+          nm "$output_dir/mtkhnat.ko" | grep -q 'hnat_flow_entry_delete_by_mac'
+          nm "$output_dir/mtkhnat.ko" | grep -q 'hnat_cache_clr'
+          nm "$output_dir/mtkhnat.ko" | grep -q '__entry_delete'
           nm -u "$output_dir/mtkhnat.ko" | grep -q 'synchronize_net'
           strings "$output_dir/mt_wifi.ko" | grep '^vermagic=' | head -n 1 || true
           strings "$output_dir/mtkhnat.ko" | grep '^vermagic=' | head -n 1 || true
@@ -178,10 +197,10 @@ jobs:
             - RF front end: first radio iPA/iLNA, second radio ePA/eLNA (stock 20240805 MT7992 firmware)
             - Baked-in driver patches:
               - MT7992 WPA3/PMF WTBL GTK group-key install + dual-band teardown + BMC WED bypass
-              - MediaTek HNAT: disable non-stock `do_hnat_cpu_to_ge()`, reset `sent_ppd` per RX descriptor (`60d2c1ed`), unify multi-PPE table allocation, and backport MediaTek `foe_flow` (Route A+ commit key re-check) for WHNAT TX binding
+              - MediaTek HNAT & ETH (6.6.94 sealed): disable non-stock `do_hnat_cpu_to_ge()`, reset `sent_ppd` per RX descriptor (`60d2c1ed`), unify multi-PPE table allocation, backport MediaTek `foe_flow` + CT/TX-DMAC ownership guards + `flow_stats` + bridged TTL fix, safe `__entry_delete`/`__hnat_cache_clr`/`skb_cow_head`/WDMA preservation, and `mtk_eth_soc` QDMA `fq_ring` tail & TX desc write order
             - LAN address: 192.168.6.1
             - Initial root password: empty; set it immediately after first login
-            - Included: Nikki v1.26.2 + Mihomo Meta v1.19.32 (`kmod-dummy` baked in), Vantage v1.2.1 theme & dashboard,
-              iStore, TurboACC, ttyd, USB3 storage, nlbwmon, UPnP, file manager, avahi, tcpdump
-            - Stripped: OpenClash/Ruby, Tailscale, Samba4/wsdd2, eQoS
+            - Included: Nikki v1.26.2 + Mihomo Meta v1.19.32 (`kmod-dummy` baked in), Vantage v1.3.3 theme & dashboard,
+              TurboACC, ttyd, USB3 storage, nlbwmon, UPnP, file manager, avahi, tcpdump
+            - Stripped: iStore, OpenClash/Ruby, Tailscale, Samba4/wsdd2, eQoS
           files: ${{ env.OUTPUT_DIR }}/*
