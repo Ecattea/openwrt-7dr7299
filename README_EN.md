@@ -23,9 +23,6 @@ Full proprietary MT7992 Wi-Fi 7 &amp; HNAT/WED offload · On-device verified fix
 
 </div>
 
-> [!IMPORTANT]
-> **Status (2026-12-13 Sealed & Frozen)**: [`tl-7dr7299-2026.12.13-1254`](https://github.com/Ecattea/openwrt-7dr7299/releases/tag/tl-7dr7299-2026.12.13-1254) (373 packages, Vantage `v1.3.3`, iStore stripped) has passed full on-device verification across single/dual-STA same-origin downloads, active-BIND Wi-Fi reconnects, asymmetric uplink SQM, and 10×50 MB proxy stress tests. The `6.6.94` kernel patchset is now frozen for long-term observation.
-
 ## Firmware Overview
 
 | Item | Specification |
