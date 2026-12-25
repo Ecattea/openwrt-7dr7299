@@ -161,6 +161,11 @@ jobs:
             exit 1
           fi
           strings "$output_dir/mtkhnat.ko" | grep -q 'flow_stats'
+          rootfs="$(find build_dir/target-* -maxdepth 1 -type d -name 'root-mediatek' | head -n1)"
+          test -n "$rootfs"
+          grep -q 'TL_7DR7299_whnat' "$rootfs/sbin/smp.sh"
+          test -f "$rootfs/etc/sysctl.d/99-zero-latency.conf"
+          test -f "$rootfs/etc/sysctl.d/99-tcp-mtu-probing.conf"
           nm "$output_dir/mtkhnat.ko" | grep -q 'hnat_flow_entry_delete'
           nm "$output_dir/mtkhnat.ko" | grep -q 'hnat_flow_entry_delete_by_mac'
           nm "$output_dir/mtkhnat.ko" | grep -q 'hnat_cache_clr'

@@ -40,3 +40,15 @@ done
 mkdir -p target/linux/mediatek/patches-6.6
 cp -f "$GITHUB_WORKSPACE/patches/6.6/kernel/"*.patch target/linux/mediatek/patches-6.6/
 ls -la target/linux/mediatek/patches-6.6/99999*.patch
+
+# Fix mtk-smp board detection & 4-core RPS mapping for TL-7DR7299 v1 (ra0/rai0=e, eth0-2=0).
+for p in "$GITHUB_WORKSPACE/patches/6.6/mtk_smp/"*.patch; do
+  [ -f "$p" ] || continue
+  patch -p1 -d package/mtk/applications/mtk-smp < "$p"
+done
+
+# Bake HNAT/PPPoE-friendly sysctl defaults into /rom/etc/sysctl.d/.
+if [ -d "$GITHUB_WORKSPACE/files/6.6/etc/sysctl.d" ]; then
+  mkdir -p package/base-files/files/etc/sysctl.d
+  install -m 644 "$GITHUB_WORKSPACE/files/6.6/etc/sysctl.d/"*.conf package/base-files/files/etc/sysctl.d/
+fi
