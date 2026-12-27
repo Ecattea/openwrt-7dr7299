@@ -1,0 +1,57 @@
+name: Promote verified TL-7DR7299 artifact to Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Workflow run ID from Build-6.6.yml containing the tested artifact
+        required: true
+        type: string
+      artifact_name:
+        description: Exact artifact name (e.g. TL-7DR7299-mtwifi-2026.12.27-1600)
+        required: true
+        type: string
+      tag_name:
+        description: Release tag (e.g. tl-7dr7299-2026.12.27-1600)
+        required: true
+        type: string
+      expected_itb_sha256:
+        description: Exact SHA-256 of the already test-flashed .itb (prevents publishing a different image)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  promote:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download tested artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p bundle
+          gh run download "${{ inputs.run_id }}" --name "${{ inputs.artifact_name }}" --dir bundle
+
+      - name: Verify SHA-256 matches tested .itb bit-for-bit
+        run: |
+          cd bundle
+          sha256sum -c SHA256SUMS
+          itb="$(ls -1 *tplink_tl-7dr7299-v1-squashfs-sysupgrade.itb)"
+          actual="$(sha256sum "$itb" | awk '{print $1}')"
+          expected="$(echo '${{ inputs.expected_itb_sha256 }}' | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
+          if [ "$actual" != "$expected" ]; then
+            echo "ERROR: .itb SHA-256 mismatch: actual=$actual != expected=$expected" >&2
+            exit 1
+          fi
+          echo "Verified exact .itb SHA-256: $actual"
+
+      - name: Publish GitHub Release from identical tested bundle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ inputs.tag_name }}" bundle/* \
+            --title "TL-7DR7299 closed-source Wi-Fi ${{ inputs.tag_name }}" \
+            --notes "Promoted directly from verified build artifact \`${{ inputs.artifact_name }}\` (run \`${{ inputs.run_id }}\`, identical SHA-256 \`${{ inputs.expected_itb_sha256 }}\`)."

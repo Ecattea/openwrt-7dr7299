@@ -1,0 +1,25 @@
+# Enforced external dependency lock for TL-7DR7299 v1 (Linux 6.6.94 closed-source MT7992).
+# Kept strictly separate from Ecattea/openwrt-7dr7299's own commit SHA.
+BASE_OPENWRT_URL=https://github.com/padavanonly/immortalwrt-mt798x-6.6.git
+BASE_OPENWRT_BRANCH=mt798x-mt799x-6.6-mtwifi
+BASE_OPENWRT_COMMIT=6b7374feb2c7e4b0a9486333578f2b8950008840
+
+FEED_PACKAGES_COMMIT=e68589d56f470a5d4a6edf3c1355824d2b818c93
+FEED_LUCI_COMMIT=cc142cd196d425d9f14f9c18f072913730b642ce
+FEED_ROUTING_COMMIT=6310a34d521da859ad577ab734afef85304c25d8
+FEED_TELEPHONY_COMMIT=695f4f4a733dfaf10922d24bf9dbdfd509b8a6d4
+
+OPENWRT_NIKKI_URL=https://github.com/nikkinikki-org/OpenWrt-nikki.git
+OPENWRT_NIKKI_TAG=v1.27.0
+OPENWRT_NIKKI_COMMIT=2f47af550bc2562f103b4966f494e456b0e0b931
+
+LUCI_THEME_VANTAGE_URL=https://github.com/anothaDev/luci-theme-vantage.git
+LUCI_THEME_VANTAGE_TAG=v1.4.1
+LUCI_THEME_VANTAGE_COMMIT=94995f023d6551c921c34f977f588779fd4d7dde
+
+OPENWRT_LUCI_URL=https://github.com/openwrt/luci.git
+OPENWRT_LUCI_BRANCH=openwrt-24.10
+OPENWRT_LUCI_FILEMANAGER_COMMIT=adaf73f76f0abac4e79b9900bd4c169d6a72cf62
+
+# Traceability ref for vendored patches/6.6/dnsmasq/ (001-036 + rebased 100, 200)
+UPSTREAM_DNSMASQ_MAIN_COMMIT=1e7005674ee9c266bdf60dc05e3ecbd083845e27

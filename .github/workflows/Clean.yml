@@ -1,23 +1,47 @@
-name: Clean
+name: Clean old Actions workflow runs (manual, never deletes Releases)
 
 on:
-  workflow_run:
-    workflows: ["Build-6.6", "Build-6.18"]
-    types:
-      - completed
   workflow_dispatch:
-  
-permissions: write-all
+    inputs:
+      keep_days:
+        description: Delete completed workflow runs older than N days (Releases are never touched)
+        required: false
+        default: '30'
+        type: string
+      dry_run:
+        description: List candidate runs without deleting
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  actions: write
 
 jobs:
-  auto_clean:
-    runs-on: ubuntu-latest
+  clean_runs:
+    runs-on: ubuntu-24.04
     steps:
-    - name: Delete releases and workflows runs
-      uses: ophub/delete-releases-workflows@main
-      with:
-        delete_releases: true
-        releases_keep_latest: 5
-        delete_workflows: true
-        workflows_keep_day: 30
-        gh_token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Prune expired workflow runs via gh api
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KEEP_DAYS: ${{ inputs.keep_days }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$KEEP_DAYS" =~ ^[0-9]+$ ]] || { echo "ERROR: keep_days must be non-negative integer" >&2; exit 1; }
+          cutoff="$(date -u -d "$KEEP_DAYS days ago" +'%Y-%m-%dT%H:%M:%SZ')"
+          echo "Cutoff UTC: $cutoff (dry_run=$DRY_RUN; Releases untouched)"
+          ids="$(gh api --paginate "repos/$REPO/actions/runs?status=completed&per_page=100" \
+            --jq ".workflow_runs[] | select(.created_at < \"$cutoff\") | .id")"
+          count=0
+          for id in $ids; do
+            count=$((count + 1))
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "[dry-run] would delete run $id"
+            else
+              echo "Deleting run $id"
+              gh api -X DELETE "repos/$REPO/actions/runs/$id"
+            fi
+          done
+          echo "Total matched runs: $count"

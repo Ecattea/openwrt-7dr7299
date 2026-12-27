@@ -12,7 +12,7 @@ CONFIG_MTK_WIFI7_SECOND_IF_EPAELNA=y
 # CONFIG_MTK_WIFI7_SECOND_IF_IPAILNA is not set
 # CONFIG_MTK_WIFI7_SECOND_IF_IPAELNA is not set
 
-# Web UI, Chinese localization, and Vantage v1.3.3 theme/dashboard
+# Web UI, Chinese localization, and Vantage v1.4.1 theme/dashboard
 CONFIG_PACKAGE_luci-ssl-openssl=y
 CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
 CONFIG_PACKAGE_luci-app-package-manager=y
@@ -36,7 +36,7 @@ CONFIG_PACKAGE_script-utils=y
 CONFIG_PACKAGE_coreutils=y
 CONFIG_PACKAGE_coreutils-stty=y
 
-# Nikki v1.26.2 + Mihomo Meta v1.19.32 and full kernel/runtime dependencies
+# Nikki v1.27.0 (nikki 2026.12.12-r1 + luci-app-nikki 1.27.0-r1) + Mihomo Meta 1.19.35
 CONFIG_PACKAGE_mihomo-meta=y
 CONFIG_PACKAGE_nikki=y
 CONFIG_PACKAGE_luci-app-nikki=y
@@ -63,7 +63,7 @@ CONFIG_PACKAGE_kmod-mediatek_hnat=y
 CONFIG_PACKAGE_kmod-mtk_wed=y
 CONFIG_PACKAGE_kmod-warp=y
 
-# Browser terminal (required by TurboACC dependency chain)
+# Browser terminal (required by TurboACC dependency chain; kmod-nf-ipvs also required)
 CONFIG_PACKAGE_luci-app-ttyd=y
 CONFIG_PACKAGE_luci-i18n-ttyd-zh-cn=y
 CONFIG_PACKAGE_ttyd=y
@@ -95,12 +95,18 @@ CONFIG_PACKAGE_luci-app-upnp=y
 CONFIG_PACKAGE_luci-i18n-upnp-zh-cn=y
 CONFIG_PACKAGE_miniupnpd-nftables=y
 
-# LuCI file manager (added from upstream LuCI by scripts/diy-6.6.sh)
+# LuCI file manager (pinned commit from openwrt/luci openwrt-24.10)
 CONFIG_PACKAGE_luci-app-filemanager=y
 CONFIG_PACKAGE_luci-i18n-filemanager-zh-cn=y
 
-# mDNS and maintenance/diagnostic tools
-CONFIG_PACKAGE_avahi-dbus-daemon=y
+# mDNS without D-Bus daemon (explicitly disable dbus/libdbus selected by defconfig)
+CONFIG_PACKAGE_avahi-nodbus-daemon=y
+# CONFIG_PACKAGE_avahi-dbus-daemon is not set
+# CONFIG_PACKAGE_libavahi-dbus-support is not set
+# CONFIG_PACKAGE_dbus is not set
+# CONFIG_PACKAGE_libdbus is not set
+
+# Maintenance/diagnostic tools
 CONFIG_PACKAGE_openssh-sftp-server=y
 CONFIG_PACKAGE_htop=y
 CONFIG_PACKAGE_jq=y
@@ -108,7 +114,12 @@ CONFIG_PACKAGE_tcpdump=y
 CONFIG_PACKAGE_openssl-util=y
 CONFIG_PACKAGE_kmod-mtd-rw=y
 
-# Explicitly strip unused heavy/legacy packages
+# Explicitly strip unused heavy/legacy/benchmark packages
+# CONFIG_PACKAGE_coremark is not set
+# CONFIG_PACKAGE_luci-theme-argon is not set
+# CONFIG_PACKAGE_ebtables-legacy is not set
+# CONFIG_PACKAGE_ebtables-legacy-utils is not set
+# CONFIG_PACKAGE_kmod-ebtables is not set
 # CONFIG_PACKAGE_luci-app-eqos-mtk is not set
 # CONFIG_PACKAGE_luci-i18n-eqos-mtk-zh-cn is not set
 # CONFIG_PACKAGE_luci-app-openclash is not set
